@@ -1,0 +1,6 @@
+# Floors, not pins — lets pip pick wheels for your Python (incl. 3.13/3.14).
+fastapi>=0.115
+uvicorn[standard]>=0.34
+asyncpg>=0.30
+httpx>=0.28
+pydantic>=2.10

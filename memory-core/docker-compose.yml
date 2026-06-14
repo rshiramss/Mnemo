@@ -1,0 +1,24 @@
+# Local Postgres + pgvector for Mnemo memory-core dev.
+# On the GB10 you'll likely run Postgres natively — just point DATABASE_URL at it
+# and skip this. schema.sql is applied automatically on first boot here.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: mnemo-db
+    environment:
+      POSTGRES_USER: mnemo
+      POSTGRES_PASSWORD: mnemo
+      POSTGRES_DB: mnemo
+    ports:
+      - "5432:5432"
+    volumes:
+      - mnemo_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mnemo -d mnemo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mnemo_pgdata:
