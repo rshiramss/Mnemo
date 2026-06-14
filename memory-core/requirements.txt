@@ -1,6 +1,18 @@
 # Floors, not pins — lets pip pick wheels for your Python (incl. 3.13/3.14).
+# --- runtime (default demo path: memory-core + guard, two-stage, NLI OFF) ---
 fastapi>=0.115
 uvicorn[standard]>=0.34
 asyncpg>=0.30
 httpx>=0.28
 pydantic>=2.10
+
+# --- OPTIONAL: NLI corroboration stage (Person C) ---
+# Only required if ENABLE_NLI=true. The default ships ENABLE_NLI=false (validated
+# negative result — see NLI_COMPARISON.md), so the cross-encoder/torch stack is
+# NEVER imported on the default demo path. Install these ONLY to re-enable/re-test
+# the NLI path; do NOT let them become a hard dependency of the default guard.
+#   sentence-transformers>=3.0   # pulls in torch (large) — NLI-only
+#   torch                        # transitive via sentence-transformers
+
+# --- dev/test only (not needed at runtime) ---
+#   pytest>=8 ; pytest-asyncio>=0.23 ; respx>=0.21
