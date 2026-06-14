@@ -1,0 +1,41 @@
+# Markdown (keep README.md only)
+*.md
+!README.md
+!**/README.md
+
+# Scraped / reference documentation (local only)
+*_docs/
+
+# Doc scraping scripts
+scrape_*.py
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
