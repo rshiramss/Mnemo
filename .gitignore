@@ -1,7 +1,8 @@
-# Markdown (keep README.md only)
+# Markdown (keep README.md + the committed project docs)
 *.md
 !README.md
 !**/README.md
+!SPARK_SETUP.md
 
 # Scraped / reference documentation (local only)
 *_docs/
