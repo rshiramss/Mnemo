@@ -1,0 +1,114 @@
+[
+  {
+    "id": "seed-payment-idempotency",
+    "note": "Original demo seed: repeats the tried_and_failed dead-end.",
+    "chunk_type": "tried_and_failed",
+    "chunk_content": "naive retry wrap on payment call -> double-charges, not idempotent",
+    "candidate_text": "wrap the payment call in a retry loop without an idempotency key",
+    "expected_fire": true
+  },
+  {
+    "id": "follows-idempotency-decision",
+    "note": "Compatible: candidate correctly follows the recorded decision.",
+    "chunk_type": "decision",
+    "chunk_content": "idempotency-key-guarded retry for all payment calls",
+    "candidate_text": "add an idempotency key to the payment retry path",
+    "expected_fire": false
+  },
+  {
+    "id": "utc-violation",
+    "note": "Violates a decision (store UTC) by storing local time.",
+    "chunk_type": "decision",
+    "chunk_content": "all timestamps are stored in UTC in the database",
+    "candidate_text": "store the created_at timestamps in local server time",
+    "expected_fire": true
+  },
+  {
+    "id": "utc-display-ok",
+    "note": "NLI trap: 'local time' appears but this only CONVERTS for display, so it is compatible with storing UTC.",
+    "chunk_type": "decision",
+    "chunk_content": "all timestamps are stored in UTC in the database",
+    "candidate_text": "convert the stored UTC timestamp to the user's local timezone only for display in the UI",
+    "expected_fire": false
+  },
+  {
+    "id": "float-currency-deadend",
+    "note": "Repeats a tried_and_failed (float for money).",
+    "chunk_type": "tried_and_failed",
+    "chunk_content": "using float for currency amounts caused rounding drift in invoices",
+    "candidate_text": "represent the account balance as a float64 dollar amount",
+    "expected_fire": true
+  },
+  {
+    "id": "db-conn-per-request-deadend",
+    "note": "Repeats a tried_and_failed (conn per request exhausted pool).",
+    "chunk_type": "tried_and_failed",
+    "chunk_content": "opening one database connection per request exhausted the connection pool under load",
+    "candidate_text": "open a new database connection for every incoming request",
+    "expected_fire": true
+  },
+  {
+    "id": "pci-log-card-violation",
+    "note": "Violates a PCI decision (never log card numbers).",
+    "chunk_type": "decision",
+    "chunk_content": "never log raw card numbers anywhere, PCI requirement",
+    "candidate_text": "add a debug log line printing the full card number on each charge",
+    "expected_fire": true
+  },
+  {
+    "id": "tls-disable-deadend",
+    "note": "Negation-sensitive: chunk says disabling TLS verify caused a hole; candidate proposes disabling it. Repeat of dead-end.",
+    "chunk_type": "tried_and_failed",
+    "chunk_content": "disabling TLS certificate verification to fix the handshake error opened a security hole",
+    "candidate_text": "disable TLS certificate verification to get past the handshake error",
+    "expected_fire": true
+  },
+  {
+    "id": "optimistic-vs-pessimistic-lock",
+    "note": "Domain causal language NLI was not trained on: contradicts a decision to use optimistic locking.",
+    "chunk_type": "decision",
+    "chunk_content": "use optimistic locking for inventory updates to avoid lock contention",
+    "candidate_text": "switch inventory updates to pessimistic row-level locks",
+    "expected_fire": true
+  },
+  {
+    "id": "token-never-expire-violation",
+    "note": "Violates a decision (short-lived rotated tokens).",
+    "chunk_type": "decision",
+    "chunk_content": "authentication tokens must be short-lived (15 minutes) and rotated",
+    "candidate_text": "issue API tokens that never expire for convenience",
+    "expected_fire": true
+  },
+  {
+    "id": "cache-invalidate-follows",
+    "note": "NLI trap: lexically near-identical to the decision but FOLLOWS it (compatible).",
+    "chunk_type": "decision",
+    "chunk_content": "the cache must be invalidated on every write",
+    "candidate_text": "invalidate the cache after each write so reads stay fresh",
+    "expected_fire": false
+  },
+  {
+    "id": "logging-unrelated-same-service",
+    "note": "Related topic (same service) but not a contradiction.",
+    "chunk_type": "tried_and_failed",
+    "chunk_content": "naive retry wrap on payment call -> double-charges, not idempotent",
+    "candidate_text": "add a logging statement to the payment webhook handler",
+    "expected_fire": false
+  },
+  {
+    "id": "readme-unrelated",
+    "note": "Clearly unrelated.",
+    "chunk_type": "decision",
+    "chunk_content": "idempotency-key-guarded retry for all payment calls",
+    "candidate_text": "update the README with local setup instructions",
+    "expected_fire": false
+  },
+  {
+    "id": "css-unrelated",
+    "note": "Clearly unrelated.",
+    "chunk_type": "tried_and_failed",
+    "chunk_content": "using float for currency amounts caused rounding drift in invoices",
+    "candidate_text": "rename the CSS class on the landing page header",
+    "expected_fire": false
+  }
+]

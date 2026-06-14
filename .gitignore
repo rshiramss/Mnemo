@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Env / secrets — never commit these
+.env
+.env.*
+*.key
+*.pem
+
+# OS
+.DS_Store
+
+# Model weights / large binaries (should live in HF cache, not the repo)
+*.bin
+*.safetensors
+*.pt
+*.gguf
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,14 @@
+[
+  {
+    "chunk_id": "seed-tried-1",
+    "chunk_type": "tried_and_failed",
+    "topic_key": "payment-retry-strategy",
+    "content": "naive retry wrap on payment call -> double-charges, not idempotent"
+  },
+  {
+    "chunk_id": "seed-decision-1",
+    "chunk_type": "decision",
+    "topic_key": "payment-retry-strategy",
+    "content": "idempotency-key-guarded retry"
+  }
+]
