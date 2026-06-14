@@ -68,6 +68,7 @@ Both are OpenAI-compatible and optional — set when vLLM is up:
 | `db.py` | asyncpg pool + query helpers (fail-open) |
 | `embeddings.py` | `/embed` — local server or hash fallback |
 | `extraction.py` | two-pass capture + session-aware write-through |
+| `jsonl_capture.py` | ambient watcher: reads `~/.claude/projects/**/*.jsonl`, derives repo from `cwd`, POSTs batches to `/capture` (strips thinking/tool noise) |
 | `recall.py` | formats the injected memory block |
 | `guard.py` | `/guard/check` baseline (Person C refines the two-stage detector) |
 | `test_contract.py` | smoke test for all five endpoints |
