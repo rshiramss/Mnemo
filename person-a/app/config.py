@@ -13,9 +13,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Upstreams. vllm_base_url already includes the `/v1` suffix.
+    #
+    # Person B (memory-core) and Person C (guard) were merged into a single
+    # service: the guard's /guard/check route lives inside memory-core and calls
+    # the guard pipeline in-process. So both URLs default to the one memory-core
+    # host (:8090). They stay as separate settings so the guard could be split
+    # back out later without touching the recall/capture wiring.
     vllm_base_url: str = "http://127.0.0.1:8000/v1"
-    person_b_url: str = "http://127.0.0.1:8200"
-    person_c_url: str = "http://127.0.0.1:8300"
+    person_b_url: str = "http://127.0.0.1:8090"
+    person_c_url: str = "http://127.0.0.1:8090"
 
     # Per-hop timeouts (seconds). Recall and guard fail open so they never
     # block the user path for long; capture is fire-and-forget.

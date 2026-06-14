@@ -26,8 +26,8 @@ Copy `.env.example` to `.env` to override defaults.
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `VLLM_BASE_URL` | `http://127.0.0.1:8000/v1` | Real vLLM (includes `/v1`) |
-| `PERSON_B_URL` | `http://127.0.0.1:8200` | Memory service |
-| `PERSON_C_URL` | `http://127.0.0.1:8300` | Guard service |
+| `PERSON_B_URL` | `http://127.0.0.1:8090` | memory-core (recall + capture) |
+| `PERSON_C_URL` | `http://127.0.0.1:8090` | memory-core (guard — merged into B's service) |
 | `RECALL_TIMEOUT_S` | `3` | Fail open if slow |
 | `GUARD_TIMEOUT_S` | `10` | Fail open if slow |
 | `CAPTURE_TIMEOUT_S` | `10` | Background capture |
@@ -76,11 +76,16 @@ pytest
 
 ## Contracts
 
+Person B and Person C were merged into one **memory-core** service (default
+`:8090`); the guard runs in-process behind `/guard/check`. The locked shapes
+(memory-core is the source of truth — see `memory-core/app.py`):
+
 ```
-POST {PERSON_B_URL}/recall      { repo, query }            -> { chunks: [{ text, score?, source? }] }
-POST {PERSON_C_URL}/guard/check { repo, response }         -> { fire, reason, evidence }
-POST {PERSON_B_URL}/capture     { repo, messages, answer } -> (response ignored)
+POST {PERSON_B_URL}/recall      { repo, text }             -> { block }                  # pre-formatted memory string
+POST {PERSON_C_URL}/guard/check { repo, text }             -> { fire, reason, evidence } # evidence: [{ chunk_id, chunk_type, content_snippet, similarity, judge_confidence, ... }]
+POST {PERSON_B_URL}/capture     { repo, messages, answer } -> 202 (fire-and-forget)
 ```
 
 `messages` sent to `/capture` are the **original** pre-recall messages; `answer`
-includes the guard warning if one was appended.
+includes the guard warning if one was appended. memory-core formats the recall
+`block` server-side, so the proxy injects it verbatim.

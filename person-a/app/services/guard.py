@@ -27,7 +27,7 @@ async def check_guard(
     try:
         response = await client.post(
             url,
-            json={"repo": repo, "response": response_text},
+            json={"repo": repo, "text": response_text},
             timeout=settings.guard_timeout_s,
         )
         response.raise_for_status()

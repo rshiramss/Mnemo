@@ -16,9 +16,7 @@ def test_recall_injects_system_message(make_proxy):
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path.endswith("/recall"):
-            return httpx.Response(
-                200, json={"chunks": [{"text": MEMORY_TEXT, "score": 0.9}]}
-            )
+            return httpx.Response(200, json={"block": MEMORY_TEXT})
         if path.endswith("/chat/completions"):
             captured["body"] = json.loads(request.content)
             return sse_response({"choices": [{"delta": {"content": "ok"}}]})

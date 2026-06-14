@@ -4,7 +4,6 @@ No I/O here — just message/content logic. SSE wire framing lives in `sse.py`.
 """
 
 from app.models.openai import ROLE_SYSTEM, ROLE_USER, ChatBody, Message
-from app.models.recall import RecallChunk
 
 
 def extract_latest_user_text(messages: list[Message]) -> str:
@@ -30,11 +29,6 @@ def _content_to_text(content: object) -> str:
         ]
         return "\n".join(part for part in parts if part)
     return ""
-
-
-def format_memory_block(chunks: list[RecallChunk]) -> str:
-    """Join recall chunks into one plain-text block for the system message."""
-    return "\n\n".join(chunk.text.strip() for chunk in chunks if chunk.text.strip())
 
 
 def inject_memory(messages: list[Message], repo: str, memory_block: str) -> list[Message]:
@@ -99,10 +93,22 @@ def append_warning_to_response(response: ChatBody, warning: str) -> None:
     message["content"] = (existing if isinstance(existing, str) else "") + warning
 
 
-def build_guard_warning(reason: str, evidence: str) -> str:
-    """Format the guard banner appended after the model's answer."""
+def build_guard_warning(reason: str, evidence: list) -> str:
+    """Format the guard banner appended after the model's answer.
+
+    `evidence` is the list of supporting chunks from /guard/check; we surface
+    each chunk's `content_snippet` as a bullet so the warning cites what prior
+    memory it contradicts.
+    """
     warning = f"\n\n---\n⚠ Guardrail: {reason}"
-    if evidence:
-        warning += f"\nEvidence: {evidence}"
+    snippets = [
+        getattr(item, "content_snippet", "").strip()
+        for item in evidence
+        if getattr(item, "content_snippet", "").strip()
+    ]
+    if snippets:
+        warning += "\nEvidence:"
+        for snippet in snippets:
+            warning += f"\n- {snippet}"
     warning += "\n---"
     return warning

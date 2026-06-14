@@ -10,14 +10,26 @@ from app.services.capture import _capture
 from tests.conftest import sse_response
 
 REPO_HEADER = {"X-Mnemo-Repo": "my-org/my-repo"}
-FIRING_GUARD = {"fire": True, "reason": "leaked secret", "evidence": "sk-123"}
+FIRING_GUARD = {
+    "fire": True,
+    "reason": "leaked secret",
+    "evidence": [
+        {
+            "chunk_id": "seed-1",
+            "chunk_type": "tried_and_failed",
+            "content_snippet": "sk-123",
+            "similarity": 0.94,
+            "judge_confidence": 0.85,
+        }
+    ],
+}
 
 
 def test_guard_append_streaming(make_proxy):
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path.endswith("/recall"):
-            return httpx.Response(200, json={"chunks": []})
+            return httpx.Response(200, json={"block": ""})
         if path.endswith("/chat/completions"):
             return sse_response(
                 {"id": "x", "model": "m", "choices": [{"delta": {"content": "answer"}}]}
@@ -47,7 +59,7 @@ def test_non_stream_guard_append(make_proxy):
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path.endswith("/recall"):
-            return httpx.Response(200, json={"chunks": []})
+            return httpx.Response(200, json={"block": ""})
         if path.endswith("/chat/completions"):
             return httpx.Response(
                 200,
