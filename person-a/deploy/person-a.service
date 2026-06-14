@@ -1,0 +1,27 @@
+# Always-on Person A via systemd on the GB10 host.
+#
+#   sudo cp deploy/person-a.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now person-a
+#   journalctl -u person-a -f          # logs
+#
+# Edit User= and WorkingDirectory= to match the synced path on the GB10.
+[Unit]
+Description=Person A inference proxy (recall + guard + capture)
+After=network.target
+
+[Service]
+User=dell
+WorkingDirectory=/home/dell/person-a
+Environment=VLLM_BASE_URL=http://127.0.0.1:8000/v1
+Environment=PERSON_B_URL=http://127.0.0.1:8200
+Environment=PERSON_C_URL=http://127.0.0.1:8300
+Environment=HOST=0.0.0.0
+Environment=PORT=8100
+Environment=LOG_LEVEL=info
+ExecStart=/home/dell/person-a/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8100
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
