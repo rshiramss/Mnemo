@@ -7,3 +7,6 @@ dist-ssr
 *.log
 .vite
 .shots
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
