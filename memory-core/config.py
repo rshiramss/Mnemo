@@ -17,7 +17,7 @@ DATABASE_URL = os.getenv(
 # with zero model dependency (fail-open dev path).
 EMBED_BASE_URL = os.getenv("EMBED_BASE_URL", "").rstrip("/")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
-EMBED_DIM = int(os.getenv("EMBED_DIM", "1536"))  # FROZEN: 1536
+EMBED_DIM = int(os.getenv("EMBED_DIM", "384"))   # matches the served embedder (all-MiniLM-L6-v2 = 384); must equal schema.sql vector(N)
 
 # Chat/extraction model (POST {LOCAL_MODEL_URL}/chat/completions). If unset,
 # /capture degrades to a no-op 200 (fire-and-forget contract still honored).

@@ -3,7 +3,7 @@
 -- Scope = repo (replaces cntxt's workspace/KB scoping) — deterministic, the proxy knows the repo.
 --
 -- FROZEN PARAMETERS (port verbatim from cntxt, do NOT re-tune):
---   embeddings 1536 dims
+--   embeddings 384 dims (all-MiniLM-L6-v2; was 1536 for OpenAI text-embedding-3-small)
 --   hybrid RRF constant k = 60, top-K ~= 8
 --   min_vector_similarity 0.20 applied ONLY when no chunk_type filter
 --   vector index HNSW (m=16, ef_construction=64, vector_cosine_ops) -- NEVER IVFFlat (silently returns 0 on small data)
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks (
     created_at         timestamptz NOT NULL DEFAULT now(),
 
     -- retrieval substrate
-    embedding          vector(1536),
+    embedding          vector(384),
     content_tsv        tsvector GENERATED ALWAYS AS (to_tsvector('english', content)) STORED
 );
 
@@ -83,7 +83,7 @@ CREATE INDEX IF NOT EXISTS knowledge_chunks_topic_key
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION find_similar(
     p_repo            text,
-    p_query_embedding vector(1536),
+    p_query_embedding vector(384),
     p_types           text[] DEFAULT NULL,
     p_match_count     int    DEFAULT 8,
     p_min_similarity  float8 DEFAULT 0.0
@@ -120,7 +120,7 @@ $$;
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION hybrid_recall(
     p_repo            text,
-    p_query_embedding vector(1536),
+    p_query_embedding vector(384),
     p_query_text      text,
     p_match_count     int    DEFAULT 8,
     p_rrf_k           int    DEFAULT 60,
