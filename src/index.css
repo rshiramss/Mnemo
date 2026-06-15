@@ -1,0 +1,90 @@
+/* Self-hosted fonts — bundled locally, never fetched at runtime (zero egress). */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    /* Quiet atmosphere: a single soft accent wash up top, no busy grid. */
+    background-image:
+      radial-gradient(120% 70% at 50% -10%, rgba(118, 185, 0, 0.06), transparent 55%),
+      linear-gradient(180deg, #0b0e0b 0%, #090a09 100%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(118, 185, 0, 0.26);
+  }
+
+  /* Tame the native select menu on dark backgrounds. */
+  select option {
+    @apply bg-surface text-text;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply flex min-h-0 flex-col rounded-xl border border-line bg-surface shadow-soft;
+  }
+  .panel-head {
+    @apply flex items-center justify-between gap-3 px-5 py-3.5;
+  }
+
+  /* uppercase micro-label — the recurring "instrument readout" tag */
+  .label {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-faint;
+  }
+  .num {
+    @apply font-mono tabular-nums;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-text outline-none transition-colors placeholder:text-faint focus:border-accent/45;
+  }
+
+  .btn-primary {
+    @apply rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-bg transition-colors hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply rounded-md text-[12px] text-faint transition-colors hover:text-muted;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scroll-slim {
+    scrollbar-width: thin;
+    scrollbar-color: #283029 transparent;
+  }
+  .scroll-slim::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  .scroll-slim::-webkit-scrollbar-thumb {
+    background-color: #232b24;
+    border-radius: 9999px;
+  }
+  .scroll-slim::-webkit-scrollbar-thumb:hover {
+    background-color: #2f3930;
+  }
+}
