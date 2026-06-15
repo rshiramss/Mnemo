@@ -1,0 +1,28 @@
+// OpenClaw -> Mnemo provider wiring.
+// Points OpenClaw's model provider at the Person A proxy (:8100), which speaks
+// OpenAI chat-completions, so every turn gets Capture + Recall + Guard for free.
+// The repo/scope travels on the X-Mnemo-Repo header (per-provider headers).
+//
+// Apply with:
+//   openclaw config patch --stdin < clients/openclaw.mnemo.json5
+// Then run a turn:
+//   OPENAI_API_KEY=local openclaw agent --local --session-id demo \
+//     --model "mnemo/meta-llama/Llama-3.1-8B-Instruct" --message "..."
+//
+// Nothing here is environment-specific except baseUrl/model id, which match the
+// running proxy and the vLLM-served model id (discover via GET :8100/v1/models).
+{
+  models: {
+    providers: {
+      mnemo: {
+        api: "openai-completions",
+        baseUrl: "http://127.0.0.1:8100/v1",
+        apiKey: "local",            // proxy/vLLM ignore the key for local serving
+        headers: { "X-Mnemo-Repo": "payments-svc" },
+        models: [
+          { id: "meta-llama/Llama-3.1-8B-Instruct", name: "Mnemo Llama 3.1 8B (via proxy)" }
+        ]
+      }
+    }
+  }
+}

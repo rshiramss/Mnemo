@@ -39,13 +39,13 @@ _USER_TEMPLATE = (
 
 
 class JudgeClient:
-    # INTEGRATION: model="local" -> replace with the served GB10 model id,
-    #              owner: GB10, reason: placeholder sent as the OpenAI
-    #              `model` field; the real vLLM expects its actual served model name.
-    def __init__(self, base_url: str | None = None, model: str = "local",
+    # The OpenAI `model` field must be the actual served model id. Default to
+    # config.LOCAL_MODEL (env LOCAL_MODEL) so nothing is hardcoded; real vLLM
+    # rejects an unknown model name with a 404.
+    def __init__(self, base_url: str | None = None, model: str | None = None,
                  timeout: float = 60.0):
         self.base_url = (base_url or config.LOCAL_MODEL_URL).rstrip("/")
-        self.model = model
+        self.model = model or config.LOCAL_MODEL
         self.timeout = timeout
 
     async def judge(self, candidate: str, chunk_content: str,

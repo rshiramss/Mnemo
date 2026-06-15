@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     port: int = 8100
     log_level: str = "info"
 
+    # Scope/repo fallback. The repo normally travels on the X-Mnemo-Repo header,
+    # but some OpenAI-compatible agents cannot set custom headers. When this is
+    # set, requests without the header use it instead of being rejected. Empty
+    # (default) keeps the strict 400 — no implicit scope leakage.
+    default_repo: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

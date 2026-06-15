@@ -78,11 +78,11 @@ async def chat_completions(
     x_mnemo_repo: str | None = Header(default=None, alias="X-Mnemo-Repo"),
     settings: Settings = Depends(get_settings),
 ):
-    if not x_mnemo_repo:
+    repo = x_mnemo_repo or settings.default_repo
+    if not repo:
         raise HTTPException(status_code=400, detail="Missing X-Mnemo-Repo header")
 
     body = await _parse_chat_body(request)
-    repo = x_mnemo_repo
     original_messages: list = body["messages"]
     client = _http_client(request)
 
